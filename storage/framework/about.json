@@ -1,0 +1,2 @@
+{"environment":{"application_name":"Laravel","laravel_version":"13.45.0","php_version":"8.4.24","composer_version":"2.11.3","environment":"local","debug_mode":true,"url":"localhost:8000","maintenance_mode":false,"timezone":"UTC","locale":"en"},"cache":{"config":false,"events":false,"routes":false,"views":true},"drivers":{"broadcasting":"log","cache":"database","database":"sqlite","logs":["single"],"mail":"log","queue":"database","session":"database"},"storage":{"c:\\users\\rieko\\onedrive\\dokumen\\mamariesta\\warungkita\\public\\storage":false}}
+

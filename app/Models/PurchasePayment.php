@@ -81,4 +81,12 @@ class PurchasePayment extends Model
     {
         return $this->hasMany(PurchasePaymentReversal::class);
     }
+
+    /**
+     * @return BelongsTo<CashSession, $this>
+     */
+    public function cashSession(): BelongsTo
+    {
+        return $this->belongsTo(CashSession::class);
+    }
 }

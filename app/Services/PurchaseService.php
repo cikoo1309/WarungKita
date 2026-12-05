@@ -20,6 +20,7 @@ class PurchaseService
 {
     public function __construct(
         private InventoryService $inventory,
+        private CashSessionService $cashSessions,
         private ActivityLogService $activityLog,
     ) {}
 
@@ -290,10 +291,14 @@ class PurchaseService
                 ]);
             }
 
+            $cashSession = $method->isCash()
+                ? $this->cashSessions->requireActiveForCash($actor)
+                : null;
+
             $payment = PurchasePayment::create([
                 'purchase_id' => $locked->getKey(),
                 'user_id' => $actor->getKey(),
-                'cash_session_id' => null,
+                'cash_session_id' => $cashSession?->getKey(),
                 'method' => $method,
                 'amount' => $normalizedAmount,
                 'paid_at' => $this->toUtc($paidAt ?? now()),
@@ -348,10 +353,14 @@ class PurchaseService
                 ]);
             }
 
+            $cashSession = $lockedPayment->method->isCash()
+                ? $this->cashSessions->requireActiveForCash($actor)
+                : null;
+
             $reversal = PurchasePaymentReversal::create([
                 'purchase_payment_id' => $lockedPayment->getKey(),
                 'reversed_by' => $actor->getKey(),
-                'cash_session_id' => null,
+                'cash_session_id' => $cashSession?->getKey(),
                 'amount' => $lockedPayment->amount,
                 'reason' => trim($reason),
                 'reversed_at' => now(),

@@ -34,7 +34,53 @@ Phase 3 — Inventaris inti sudah tersedia:
 - Rekonsiliasi saldo tersimpan dengan ledger tanpa mengubah data otomatis.
 - Pengelolaan inventaris hanya untuk admin; kasir dapat melihat ketersediaan stok.
 
-Pembelian, produksi, kasir, dan laporan belum termasuk Phase 3.
+Phase 4 — Pembelian dan pembayaran pemasok sudah tersedia:
+
+- Draf pembelian multi-item dengan snapshot kuantitas, satuan, konversi, dan biaya.
+- Posting pembelian menambah stok tepat satu kali dan memperbarui weighted average cost.
+- Pembayaran pemasok terpisah dari penerimaan stok, mendukung sebagian/lunas, dan pembalikan pembayaran.
+- Pembatalan pembelian posted melalui reversal stok yang aman dan tercatat di activity log.
+
+Phase 5 — Produksi manual sudah tersedia:
+
+- Batch produksi dengan beberapa bahan, konversi satuan, dan snapshot biaya rata-rata bahan.
+- Stok bahan berkurang dan stok produk jadi bertambah dalam satu database transaction.
+- Estimasi biaya bahan dan biaya per unit dengan status `known`/`estimated`/`unknown`.
+- Pembalik produksi yang mengembalikan bahan dan mengurangi produk jadi secara aman.
+
+Phase 6 — Kasir dan riwayat penjualan sudah tersedia:
+
+- Keranjang tersimpan di perangkat, pencarian/filter produk, dan checkout server-side.
+- Pembayaran tunai, transfer bank, QRIS, serta split payment dengan total exact.
+- Uang diterima dan kembalian dihitung di server; pembayaran non-tunai dikonfirmasi manual.
+- Idempotency key mencegah transaksi ganda saat double tap atau retry.
+- Snapshot nama, SKU, harga, mode stok, dan unit cost produk pada setiap item penjualan.
+- Stok barang jadi berkurang otomatis; produk bahan manual/tanpa pelacakan tidak mengarang pemakaian.
+- Riwayat transaksi dengan filter dan bukti transaksi yang dapat dicetak/dibagikan.
+- Pembatalan transaksi oleh admin dengan alasan, audit trail, dan pengembalian stok barang jadi.
+- Kasir hanya dapat melihat transaksinya sendiri.
+
+Phase 7 — Pengeluaran, sesi kas, dan laporan sudah tersedia:
+
+- Kategori pengeluaran aktif/nonaktif dan pencatatan pengeluaran operasional.
+- Pengeluaran tunai memerlukan sesi kas aktif; pengeluaran non-tunai tidak.
+- Pembatalan pengeluaran dengan alasan dan audit trail, tanpa menghapus data.
+- Sesi kas harian opsional: buka, hitung expected cash, tutup, dan catat selisih.
+- Transaksi tunai penjualan, pembayaran pemasok, pembalikan pembayaran, dan pengeluaran terhubung ke sesi aktif.
+- Laporan penjualan, inventaris, pembelian, dan keuangan dengan filter periode.
+- Ringkasan keuangan mencakup omzet, cakupan HPP, estimasi laba, arus kas, dan utang pemasok.
+- Export CSV laporan penjualan dan keuangan khusus admin.
+
+Phase 8 — Hardening dan dokumentasi deployment sudah tersedia:
+
+- Header keamanan dasar untuk seluruh response web.
+- Validasi parameter periode laporan dan pengeluaran.
+- Query utang pemasok bebas N+1 pada laporan keuangan dan pembelian.
+- Laporan penjualan dan inventaris memakai daftar mobile-first untuk layar 320px.
+- Panduan deployment, backup/restore, security review, performance review, dan user guide.
+- Dependency audit bersih dari security advisory saat review.
+
+MySQL produksi belum diverifikasi (Q-009). PWA/offline belum termasuk MVP (Q-011). Refund penjualan dan diskon belum termasuk phase yang sudah selesai.
 
 ## Kebutuhan
 
@@ -110,7 +156,7 @@ Konfigurasi aplikasi ada di `config/dapurkita.php` dan dapat dioverride melalui 
 
 Feature flag hanya dapat diubah lewat konfigurasi, bukan dari UI pengaturan.
 
-## Dokumentasi Phase 0
+## Dokumentasi
 
 - `docs/INSPECTION_REPORT.md`
 - `docs/DECISIONS.md`
@@ -120,11 +166,18 @@ Feature flag hanya dapat diubah lewat konfigurasi, bukan dari UI pengaturan.
 - `docs/MIGRATION_PLAN.md`
 - `docs/IMPLEMENTATION_PLAN.md`
 - `docs/RISK_REVIEW.md`
+- `docs/DEPLOYMENT.md`
+- `docs/BACKUP_RESTORE.md`
+- `docs/SECURITY_REVIEW.md`
+- `docs/PERFORMANCE_REVIEW.md`
+- `docs/USER_GUIDE.md`
 
 ## Catatan Keamanan
 
 - Semua route bisnis memakai `auth` dan `active`.
-- Route pengguna, pengaturan, aktivitas, kategori, produk, pemasok, dan aksi inventaris memakai `role:admin`. Kasir hanya dapat membaca daftar dan detail stok.
+- Route pengguna, pengaturan, aktivitas, kategori, produk, pemasok, aksi inventaris, pengeluaran, sesi kas, dan laporan memakai `role:admin`. Kasir hanya dapat membaca daftar dan detail stok.
+- Response web mengirim header `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, dan `Permissions-Policy`; HSTS dikirim untuk request HTTPS.
+- Panduan produksi dan backup ada di `docs/DEPLOYMENT.md` dan `docs/BACKUP_RESTORE.md`. Jangan menjalankan deployment destruktif tanpa backup dan persetujuan.
 - Semua perubahan stok wajib melalui `InventoryService` dalam transaksi dan mencatat `stock_movements`.
 - Password disimpan sebagai hash dan tidak pernah ditampilkan kembali.
 - Metadata activity log tidak boleh memuat password, token, atau secret.

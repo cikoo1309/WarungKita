@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Enums\StockAdjustmentReason;
 use App\Enums\StockItemType;
 use App\Enums\StockMovementType;
+use App\Models\ProductionBatch;
 use App\Models\Purchase;
+use App\Models\Sale;
 use App\Models\StockItem;
 use App\Models\StockItemUnit;
 use App\Models\StockMovement;
@@ -310,6 +312,153 @@ class InventoryService
         });
     }
 
+    public function recordProductionInput(
+        User $actor,
+        StockItem $stockItem,
+        mixed $baseQuantity,
+        mixed $unitCostPerBase,
+        ProductionBatch $batch,
+    ): StockMovement {
+        return DB::transaction(function () use ($actor, $stockItem, $baseQuantity, $unitCostPerBase, $batch): StockMovement {
+            $quantity = $this->normalizeDecimal($baseQuantity, 4);
+
+            if (bccomp($quantity, '0', 4) <= 0) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah bahan produksi harus lebih dari nol.',
+                ]);
+            }
+
+            return $this->applyMovement(
+                $actor,
+                $stockItem,
+                StockMovementType::ProductionInput,
+                bcmul($quantity, '-1', 4),
+                null,
+                "Bahan untuk produksi #{$batch->getKey()}.",
+                $unitCostPerBase,
+                $batch,
+            );
+        });
+    }
+
+    public function recordProductionOutput(
+        User $actor,
+        StockItem $stockItem,
+        mixed $baseQuantity,
+        mixed $unitCostPerBase,
+        ProductionBatch $batch,
+    ): StockMovement {
+        return DB::transaction(function () use ($actor, $stockItem, $baseQuantity, $unitCostPerBase, $batch): StockMovement {
+            $quantity = $this->normalizeDecimal($baseQuantity, 4);
+
+            if (bccomp($quantity, '0', 4) <= 0) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah hasil produksi harus lebih dari nol.',
+                ]);
+            }
+
+            return $this->applyMovement(
+                $actor,
+                $stockItem,
+                StockMovementType::ProductionOutput,
+                $quantity,
+                null,
+                "Hasil produksi #{$batch->getKey()}.",
+                $unitCostPerBase,
+                $batch,
+            );
+        });
+    }
+
+    public function recordSale(
+        User $actor,
+        StockItem $stockItem,
+        mixed $baseQuantity,
+        mixed $unitCostPerBase,
+        Sale $sale,
+    ): StockMovement {
+        return DB::transaction(function () use ($actor, $stockItem, $baseQuantity, $unitCostPerBase, $sale): StockMovement {
+            $quantity = $this->normalizeDecimal($baseQuantity, 4);
+
+            if (bccomp($quantity, '0', 4) <= 0) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah penjualan harus lebih dari nol.',
+                ]);
+            }
+
+            return $this->applyMovement(
+                $actor,
+                $stockItem,
+                StockMovementType::Sale,
+                bcmul($quantity, '-1', 4),
+                null,
+                "Penjualan {$sale->invoice_number}.",
+                $unitCostPerBase,
+                $sale,
+            );
+        });
+    }
+
+    public function recordSaleReversal(
+        User $actor,
+        StockItem $stockItem,
+        mixed $baseQuantity,
+        mixed $unitCostPerBase,
+        Sale $sale,
+        string $reason,
+    ): StockMovement {
+        return DB::transaction(function () use ($actor, $stockItem, $baseQuantity, $unitCostPerBase, $sale, $reason): StockMovement {
+            $quantity = $this->normalizeDecimal($baseQuantity, 4);
+
+            if (bccomp($quantity, '0', 4) <= 0) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah pembalik penjualan harus lebih dari nol.',
+                ]);
+            }
+
+            return $this->applyMovement(
+                $actor,
+                $stockItem,
+                StockMovementType::Reversal,
+                $quantity,
+                null,
+                "Pembatalan penjualan {$sale->invoice_number}: {$reason}",
+                $unitCostPerBase,
+                $sale,
+            );
+        });
+    }
+
+    public function recordProductionReversal(
+        User $actor,
+        StockItem $stockItem,
+        mixed $signedDelta,
+        mixed $unitCostPerBase,
+        ProductionBatch $batch,
+        string $reason,
+    ): StockMovement {
+        return DB::transaction(function () use ($actor, $stockItem, $signedDelta, $unitCostPerBase, $batch, $reason): StockMovement {
+            $delta = $this->normalizeDecimal($signedDelta, 4);
+
+            if (bccomp($delta, '0', 4) === 0) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah pembalik produksi tidak boleh nol.',
+                ]);
+            }
+
+            return $this->applyMovement(
+                $actor,
+                $stockItem,
+                StockMovementType::Reversal,
+                $delta,
+                null,
+                "Pembalik produksi #{$batch->getKey()}: {$reason}",
+                $unitCostPerBase,
+                $batch,
+            );
+        });
+    }
+
     /**
      * @return Collection<int, array{stock_item: StockItem, ledger_balance: string, current_stock: string, difference: string, is_consistent: bool}>
      */
@@ -424,6 +573,9 @@ class InventoryService
             StockMovementType::Adjustment => "Stok {$stockItem->name} disesuaikan ({$delta}).",
             StockMovementType::Consumption => "Stok {$stockItem->name} dikonsumsi ({$delta}).",
             StockMovementType::Purchase => "Pembelian {$stockItem->name} diterima ({$delta}).",
+            StockMovementType::ProductionInput => "Bahan {$stockItem->name} dipakai untuk produksi ({$delta}).",
+            StockMovementType::ProductionOutput => "Hasil produksi {$stockItem->name} diterima ({$delta}).",
+            StockMovementType::Sale => "Penjualan {$stockItem->name} ({$delta}).",
             StockMovementType::Reversal => "Stok {$stockItem->name} dibalik ({$delta}).",
             default => "Stok {$stockItem->name} diperbarui.",
         };

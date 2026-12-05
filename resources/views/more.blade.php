@@ -28,12 +28,65 @@
         <section class="space-y-2">
             <h2 class="px-1 text-xs font-semibold uppercase tracking-wide text-muted">Operasional</h2>
             <div class="grid gap-2">
+                <a href="{{ route('cashier.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                    Kasir
+                    <span aria-hidden="true">→</span>
+                </a>
+                <a href="{{ route('cashier.history') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                    Riwayat penjualan
+                    <span aria-hidden="true">→</span>
+                </a>
                 <a href="{{ route('inventory.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
                     Stok
                     <span aria-hidden="true">→</span>
                 </a>
+
+                @if ($user->isAdmin())
+                    <a href="{{ route('purchases.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Pembelian
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('production.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Produksi
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('expenses.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Pengeluaran
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    @if (config('dapurkita.features.cash_sessions'))
+                        <a href="{{ route('cash-sessions.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                            Sesi kas
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    @endif
+                @endif
             </div>
         </section>
+
+        @if ($user->isAdmin())
+            <section class="space-y-2">
+                <h2 class="px-1 text-xs font-semibold uppercase tracking-wide text-muted">Laporan</h2>
+                <div class="grid gap-2">
+                    <a href="{{ route('reports.sales') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Penjualan
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('reports.finance') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Keuangan
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('reports.inventory') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Inventaris
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('reports.purchases') }}" class="flex min-h-12 items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm font-semibold transition hover:bg-sage">
+                        Pembelian
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </section>
+        @endif
 
         @if ($user->isAdmin())
             <section class="space-y-2">

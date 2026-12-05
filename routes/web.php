@@ -3,13 +3,19 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\CashierController;
+use App\Http\Controllers\CashSessionController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StockItemUnitController;
 use App\Http\Controllers\SupplierController;
@@ -37,6 +43,11 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->name('profile.password.update');
 
+    Route::get('/cashier', [CashierController::class, 'index'])->name('cashier.index');
+    Route::post('/cashier/checkout', [CashierController::class, 'checkout'])->name('cashier.checkout');
+    Route::get('/cashier/history', [CashierController::class, 'history'])->name('cashier.history');
+    Route::get('/cashier/history/{sale}', [CashierController::class, 'show'])->name('cashier.show');
+
     Route::middleware('role:admin')->group(function (): void {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('/categories/{category}/status', [CategoryController::class, 'toggleStatus'])
@@ -62,6 +73,42 @@ Route::middleware(['auth', 'active'])->group(function (): void {
             ->name('purchases.payments.store');
         Route::post('/purchases/{purchase}/payments/{payment}/reverse', [PurchaseController::class, 'reversePayment'])
             ->name('purchases.payments.reverse');
+
+        Route::post('/sales/{sale}/void', [CashierController::class, 'void'])->name('sales.void');
+
+        Route::get('/production', [ProductionController::class, 'index'])->name('production.index');
+        Route::get('/production/create', [ProductionController::class, 'create'])->name('production.create');
+        Route::post('/production', [ProductionController::class, 'store'])->name('production.store');
+        Route::get('/production/{productionBatch}', [ProductionController::class, 'show'])->name('production.show');
+        Route::post('/production/{productionBatch}/reverse', [ProductionController::class, 'reverse'])
+            ->name('production.reverse');
+
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::post('/expenses/{expense}/void', [ExpenseController::class, 'void'])->name('expenses.void');
+
+        Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])
+            ->name('expense-categories.index');
+        Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])
+            ->name('expense-categories.store');
+        Route::put('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])
+            ->name('expense-categories.update');
+        Route::patch('/expense-categories/{expenseCategory}/status', [ExpenseCategoryController::class, 'toggleStatus'])
+            ->name('expense-categories.status');
+
+        Route::get('/cash-sessions', [CashSessionController::class, 'index'])->name('cash-sessions.index');
+        Route::post('/cash-sessions', [CashSessionController::class, 'store'])->name('cash-sessions.store');
+        Route::post('/cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])
+            ->name('cash-sessions.close');
+
+        Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/reports/sales/export', [ReportController::class, 'exportSales'])
+            ->name('reports.sales.export');
+        Route::get('/reports/inventory', [ReportController::class, 'inventory'])->name('reports.inventory');
+        Route::get('/reports/purchases', [ReportController::class, 'purchases'])->name('reports.purchases');
+        Route::get('/reports/finance', [ReportController::class, 'finance'])->name('reports.finance');
+        Route::get('/reports/finance/export', [ReportController::class, 'exportFinance'])
+            ->name('reports.finance.export');
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');

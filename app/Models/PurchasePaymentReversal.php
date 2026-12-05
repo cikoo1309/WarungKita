@@ -47,4 +47,12 @@ class PurchasePaymentReversal extends Model
     {
         return $this->belongsTo(User::class, 'reversed_by');
     }
+
+    /**
+     * @return BelongsTo<CashSession, $this>
+     */
+    public function cashSession(): BelongsTo
+    {
+        return $this->belongsTo(CashSession::class);
+    }
 }

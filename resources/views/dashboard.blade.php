@@ -14,9 +14,9 @@
             <h1 class="mt-1 text-2xl font-bold tracking-tight">Halo, {{ $user->name }}</h1>
             <p class="mt-1 text-sm leading-6 text-muted">
                 @if ($user->isAdmin())
-                    Data master, inventaris, dan pembelian sudah aktif. Kelola produk, stok, pemasok, pembelian, dan akses tim dari sini.
+                    Data master, inventaris, pembelian, produksi, dan kasir sudah aktif. Kelola operasional warung dari sini.
                 @else
-                    Fondasi DapurKita sudah aktif. Pantau ketersediaan stok dan modul penjualan akan tersedia pada tahap berikutnya.
+                    Kasir, riwayat transaksi, dan ketersediaan stok sudah aktif. Mulai transaksi dari menu Kasir.
                 @endif
             </p>
         </section>
@@ -55,9 +55,13 @@
 
             <x-card>
                 <h2 class="text-base font-semibold">Mulai dari sini</h2>
-                <p class="mt-1 text-sm text-muted">Data master, inventaris, dan pembelian yang sudah dapat digunakan.</p>
+                <p class="mt-1 text-sm text-muted">Kasir dan operasional warung yang sudah dapat digunakan.</p>
 
                 <div class="mt-4 grid gap-2 sm:grid-cols-2">
+                    <a href="{{ route('cashier.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl bg-blush/50 px-4 py-3 text-sm font-semibold text-ink transition hover:brightness-95">
+                        Buka kasir
+                        <span aria-hidden="true">→</span>
+                    </a>
                     <a href="{{ route('products.index') }}" class="flex min-h-12 items-center justify-between rounded-2xl bg-sage px-4 py-3 text-sm font-semibold text-ink transition hover:brightness-95">
                         Kelola produk
                         <span aria-hidden="true">→</span>
@@ -92,6 +96,9 @@
                             Akun Anda aktif. Pastikan nama dan akses sudah sesuai sebelum operasional dimulai.
                         </p>
                         <div class="mt-3 flex flex-wrap gap-3">
+                            <a href="{{ route('cashier.index') }}" class="inline-flex text-sm font-semibold text-ink underline decoration-blush decoration-2 underline-offset-4">
+                                Buka kasir
+                            </a>
                             <a href="{{ route('inventory.index') }}" class="inline-flex text-sm font-semibold text-ink underline decoration-sage decoration-2 underline-offset-4">
                                 Lihat stok
                             </a>

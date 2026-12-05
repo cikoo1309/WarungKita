@@ -51,9 +51,13 @@
         </main>
 
         <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 backdrop-blur" aria-label="Navigasi utama">
-            <div class="mx-auto grid max-w-3xl {{ auth()->user()->isAdmin() ? 'grid-cols-4' : 'grid-cols-3' }} gap-1 px-2 py-2">
+            <div class="mx-auto grid max-w-3xl {{ auth()->user()->isAdmin() ? 'grid-cols-5' : 'grid-cols-4' }} gap-1 px-2 py-2">
                 <a href="{{ route('dashboard') }}" class="flex min-h-12 flex-col items-center justify-center rounded-2xl px-2 text-xs font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-sage text-ink' : 'text-muted hover:bg-canvas hover:text-ink' }}">
                     Dashboard
+                </a>
+
+                <a href="{{ route('cashier.index') }}" class="flex min-h-12 flex-col items-center justify-center rounded-2xl px-2 text-xs font-semibold transition {{ request()->routeIs('cashier.*') ? 'bg-sage text-ink' : 'text-muted hover:bg-canvas hover:text-ink' }}">
+                    Kasir
                 </a>
 
                 @if (auth()->user()->isAdmin())

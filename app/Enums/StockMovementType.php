@@ -9,7 +9,8 @@ enum StockMovementType: string
     case Consumption = 'consumption';
     case Purchase = 'purchase';
     case Sale = 'sale';
-    case Production = 'production';
+    case ProductionInput = 'production_input';
+    case ProductionOutput = 'production_output';
     case Reversal = 'reversal';
 
     public function label(): string
@@ -20,7 +21,8 @@ enum StockMovementType: string
             self::Consumption => 'Konsumsi',
             self::Purchase => 'Pembelian',
             self::Sale => 'Penjualan',
-            self::Production => 'Produksi',
+            self::ProductionInput => 'Bahan produksi',
+            self::ProductionOutput => 'Hasil produksi',
             self::Reversal => 'Pembalik',
         };
     }

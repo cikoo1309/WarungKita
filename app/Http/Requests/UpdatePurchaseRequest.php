@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests;
 
-class UpdatePurchaseRequest extends StorePurchaseRequest
-{
-}
+class UpdatePurchaseRequest extends StorePurchaseRequest {}
